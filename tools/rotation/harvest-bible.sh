@@ -7,22 +7,26 @@
 # - campagne terminée : références reconstruites (build-ref.mjs), contrôlées (check-ref.mjs, contre la version de
 #   production), puis commitées (data/rotation-ref.json, data/skill-shares.json et data/live-peers.json seulement),
 #   poussées sur main et master et publiées (tools/publish-data.sh). Contrôle en échec : rien n'est publié, ancienne
-#   version remise.
+#   version remise. Nouvelle campagne au bout de RETRY_DAYS jours au lieu de CAMPAIGN_DAYS (souvent trop peu de
+#   logs juste après un patch), au plus MAX_RETRIES fois de suite ; compteur dans le fichier « fails ».
 # - commit impossible (autre branche que main, main local différent d'origin/main) : publication retentée à chaque
 #   session tant que le fichier « publish » existe, rien n'est récolté entre-temps.
 # - mail à WATCH_MAIL_TO (.env) en fin de campagne, s'il est défini.
 # Relancer une campagne tout de suite : supprimer ~/.local/state/lostark-cp/bible-harvest.done
 set -uo pipefail
 
-REPO=/root/ia-projects/lostark-cp-calculator
+REPO="${HARVEST_REPO:-/root/ia-projects/lostark-cp-calculator}" # HARVEST_REPO : essais
 STATE="${HARVEST_STATE:-$HOME/.local/state/lostark-cp}" # HARVEST_STATE : essais
 COOLDOWN_H=6
 CAMPAIGN_DAYS=14
+RETRY_DAYS=3
+MAX_RETRIES=2
 mkdir -p "$STATE"
 DONE="$STATE/bible-harvest.done"
 COOL="$STATE/bible-harvest.cooldown"
 CAMP="$STATE/bible-harvest.campaign"
 PUBLISH="$STATE/bible-harvest.publish"
+FAILS="$STATE/bible-harvest.fails"
 G=(git -c safe.directory="$REPO")
 
 exec 9>"$STATE/bible-harvest.lock"
@@ -65,13 +69,19 @@ publish() {
 # Publication en attente d'une campagne précédente
 if [ -f "$PUBLISH" ]; then
   echo "=== $(date '+%F %T') publication des références (en attente)"
-  if publish; then rm -f "$PUBLISH"; date '+%F %T' > "$DONE"; notify "Références de rotation publiées" "Campagne du $(cat "$CAMP") publiée ($(date '+%F %T'))."; fi
+  if publish; then rm -f "$PUBLISH" "$FAILS"; date '+%F %T' > "$DONE"; notify "Références de rotation publiées" "Campagne du $(cat "$CAMP") publiée ($(date '+%F %T'))."; fi
   exit 0
 fi
 
-# Campagne terminée depuis moins de CAMPAIGN_DAYS jours : rien à faire ; au-delà, nouvelle campagne.
+# Campagne terminée depuis moins de CAMPAIGN_DAYS jours (RETRY_DAYS après un échec des contrôles) : rien à faire ;
+# au-delà, nouvelle campagne.
+wait_days() {
+  local n
+  n=$(cat "$FAILS" 2>/dev/null || echo 0)
+  if [ "$n" -ge 1 ] && [ "$n" -le "$MAX_RETRIES" ]; then echo "$RETRY_DAYS"; else echo "$CAMPAIGN_DAYS"; fi
+}
 if [ -f "$DONE" ]; then
-  [ $(( $(date +%s) - $(date -d "$(cat "$DONE")" +%s) )) -lt $(( CAMPAIGN_DAYS * 86400 )) ] && exit 0
+  [ $(( $(date +%s) - $(date -d "$(cat "$DONE")" +%s) )) -lt $(( $(wait_days) * 86400 )) ] && exit 0
   rm -f "$DONE"
   date +%F > "$CAMP"
   echo "=== $(date '+%F %T') nouvelle campagne $(cat "$CAMP")"
@@ -118,15 +128,17 @@ if [ "$CHECK_CODE" -ne 0 ]; then
   cp "$PROD" data/rotation-ref.json
   "${G[@]}" show origin/master:data/skill-shares.json > data/skill-shares.json 2>/dev/null || "${G[@]}" checkout -q -- data/skill-shares.json
   date '+%F %T' > "$DONE"
-  echo "Contrôles en échec : rien n'est publié, version de production remise dans data/rotation-ref.json et data/skill-shares.json."
-  notify "Références de rotation NON publiées" "Campagne du $(cat "$CAMP") terminée ($(date '+%F %T')), contrôles en échec : rien n'est publié.
+  echo $(( $(cat "$FAILS" 2>/dev/null || echo 0) + 1 )) > "$FAILS"
+  NEXT="nouvelle campagne vers le $(date -d "+$(wait_days) days" '+%F %H:%M') ($(cat "$FAILS") échec(s) de suite, $MAX_RETRIES relance(s) rapide(s) au plus)"
+  echo "Contrôles en échec : rien n'est publié, version de production remise dans data/rotation-ref.json et data/skill-shares.json ; $NEXT."
+  notify "Références de rotation NON publiées" "Campagne du $(cat "$CAMP") terminée ($(date '+%F %T')), contrôles en échec : rien n'est publié ; $NEXT.
 $SUMMARY"
   exit 1
 fi
 
 touch "$PUBLISH"
 if publish; then
-  rm -f "$PUBLISH"
+  rm -f "$PUBLISH" "$FAILS"
   date '+%F %T' > "$DONE"
   notify "Références de rotation publiées" "Campagne du $(cat "$CAMP") terminée et publiée ($(date '+%F %T')).
 $SUMMARY"
