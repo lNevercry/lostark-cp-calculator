@@ -18,6 +18,7 @@ async function initApp() {
   loadGemSkillTables();
   loadBracerT4();
   initBelgardinTab();
+  initPart2Tab();
   initRotationTab();
   loadLoseiiGpd();
   loadArkGridBp();
@@ -56,6 +57,7 @@ async function initApp() {
     renderBenchmarkTab();
     renderMarketTab();
     updateBelgardinView();
+    renderPart2Tab();
     renderRotationTab();
     renderSavedRosterManager();
     renderOAuthRosters();
@@ -129,6 +131,7 @@ window.__calcBracerStats = calcBracerStats;
 window.__simulateBracerImpact = simulateBracerImpact;
 window.__getBracerHoningCumulativeCost = getBracerHoningCumulativeCost;
 window.__updateBelgardinView = updateBelgardinView;
+window.__renderPart2Tab = renderPart2Tab;
 window.detectCharacterRole = detectCharacterRole;
 
 if (document.readyState === 'loading') {

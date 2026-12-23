@@ -27,6 +27,7 @@ function bindEvents() {
         if (targetId === 'tab-benchmark') renderBenchmarkTab();
         if (targetId === 'tab-optimization') updateOptimizationView();
         if (targetId === 'tab-belgardin') updateBelgardinView();
+        if (targetId === 'tab-part2') renderPart2Tab();
         if (targetId === 'tab-rotation') showRotationTab();
       }
     });
@@ -44,6 +45,7 @@ function bindEvents() {
     if (tabId === 'tab-benchmark') renderBenchmarkTab();
     if (tabId === 'tab-optimization') updateOptimizationView();
     if (tabId === 'tab-belgardin') updateBelgardinView();
+    if (tabId === 'tab-part2') renderPart2Tab();
     const pane = document.getElementById(tabId);
     if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -679,6 +681,7 @@ function setRole(newRole) {
   renderCanonicalView();
   updateAstrogemGraderView();
   updateBelgardinView();
+  renderPart2Tab();
   updateActiveCharacterCard(activeCharacterId, cur);
 }
 

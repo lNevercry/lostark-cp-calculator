@@ -64,6 +64,7 @@ Every way to improve your character, priced in gold and ranked like [Loseii's GP
 - **Stronghold fusion** profitability (Abidos / Superior Abidos), with your own bonuses.
 - **Raids & Gold Tracker**, optionally synced with LOA Logs by a local companion (see below).
 - **Belgardin**: raid readiness for the whole roster, and the T4 vambraces (완갑) simulated on your character, with a storage plan and gold per gain by tier.
+- **Prepare for Part 2**: transition dates and a pre-maintenance checklist from the official articles, plus how your equipped gear, ability stone and gems convert (whole roster included).
 
 ### 🌐 Roster & languages
 - **OAuth roster sync** with lostark.bible, multi-region (NAE / EUC…), shareable character links (`?char=…&region=…`).
@@ -176,6 +177,7 @@ This project stands on the shoulders of the Lost Ark theorycrafting community. A
 | **Lost Ark Wiki** (community wiki) | Weapon quality upgrade odds, advanced honing, ability stone and relic book bonuses per engraving. |
 | **[Lost Ark Codex](https://lostarkcodex.com/)** | Stronghold fusion recipes. |
 | **[Smilegate / Stove](https://m-lostark.game.onstove.com/News/GMNote/Views/1225)** (official KR GM note) | Official Belgardin vambraces note. |
+| **[playlostark.com](https://www.playlostark.com/en-us/news)** (official Western news, Amazon Games) | Part 2 transition dates, pre-maintenance checklist, gear / ability stone / gem conversion tables. |
 | **[Inven](https://lostark.inven.co.kr/)**, **[Arca.live](https://arca.live/b/lostark)**, **[loa.kakao.gg](https://www.loa.kakao.gg/)** (Korean community) | Vambraces attack formula, Belgardin raid thresholds, early Tier 4 data mining. The Belgardin tab links back to its posts. |
 
 ### 🔧 Tools & services
